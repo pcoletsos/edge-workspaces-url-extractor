@@ -136,6 +136,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Pinned: a floating stable channel broke analyze when 3.50 deprecated
+          # package:flutter/material.dart. Bump on purpose, with the migration.
+          flutter-version: 3.47.5
       - name: Run Python regression suite used by the desktop backend
         run: python -m pytest tests/test_gui_backend.py tests/test_gui_backend_smoke.py tests/test_cli_quality_gates.py tests/test_edge_workspace_links.py tests/test_parity_cases.py -q
       - name: Build packaged GUI backend
