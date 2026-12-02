@@ -16,6 +16,17 @@ Recommended fields:
 - Next step
 - PR or merge reference
 
+## 2026-12-02
+
+- Status: ready_for_pr
+- Issue: `#36`
+- Milestone: `Backlog`
+- Branch: `claude/chore/shared/rebase-merge-commit-check-36`
+- Scope: switch the normal merge path from squash to rebase merge and check every PR commit subject in the contribution guardrails (decision ADM-010)
+- Files or areas touched: `.github/scripts/validate_contribution_guardrails.py`, `tests/test_contribution_guardrails.py`, `CONTRIBUTING.md`, `AGENTS.md`, `GEMINI.md`, `docs/agent-memory/decision-log.md`, `docs/agent-memory/work-log.md`
+- Next step: the owner enables rebase merge in the repository settings (`allow_rebase_merge` is `false`), then lands the PR by rebase merge
+- PR or merge reference: pending
+
 ## 2026-09-19
 
 - Status: in_progress

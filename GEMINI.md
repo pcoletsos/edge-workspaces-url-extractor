@@ -14,6 +14,7 @@ Shared agent execution protocol: see the `Agent execution protocol` section in `
   `gh run view <run_id> --log-failed` and diagnose the root cause before
   changing anything.
 - Pre-flight contribution guardrails: before opening or updating a PR,
-  validate the branch name, PR title, and issue linkage against
+  validate the branch name, PR title, issue linkage, and every commit subject
+  (PRs land by rebase merge, so each commit reaches `main` as written) against
   `CONTRIBUTING.md` with the guardrail script and a synthetic PR event
   payload. See the matching section in `AGENTS.md`.
