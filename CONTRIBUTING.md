@@ -41,7 +41,8 @@ for exceptional admin or emergency work.
 5. Create a work branch from `main` using the canonical naming scheme.
 6. Implement the change and run the relevant validation.
 7. Open a pull request with the required template fields completed.
-8. Merge with squash as the normal path. Rebase is a maintainer-only exception.
+8. Merge with rebase as the normal path, so each commit lands on `main` as
+   written. Squash is a maintainer-only exception.
 
 Do not implement non-trivial work directly on `main`.
 
@@ -55,7 +56,8 @@ commands.
 - `record it`: commit the current changes on the current branch.
 - `publish it`: push the current branch to `origin`.
 - `propose it`: open a PR for the current branch or update the existing PR.
-- `land it`: squash-merge the current PR after required checks and approval.
+- `land it`: rebase-merge (`gh pr merge --rebase`) the current PR after required
+  checks and approval.
 - `ship it`: `record it` + `publish it` + `propose it`.
 - `finish it`: `record it` + `publish it` + `propose it` + `land it`.
 - `finish it for #<id>`: canonical full-flow shorthand tied to a GitHub issue.
@@ -90,12 +92,17 @@ Examples:
 
 ## Commits and Pull Requests
 
-Intermediate commit messages are not a blocking policy surface.
-
-The enforced Conventional Commit format applies to:
+PRs land by rebase merge, so every commit on the branch reaches `main` as
+written. The enforced Conventional Commit format applies to:
 
 - the pull request title
-- the final squash commit message
+- every commit subject on the branch
+
+The branch must also contain no merge commits: bring it up to date by rebasing
+onto `main`, not by merging `main` into it. Tidy the branch with
+`git rebase -i` (reword, squash or drop `wip` and `fixup!` commits) before
+merging. The `Contribution guardrails` check enforces both rules
+(decision ADM-010 in `docs/agent-memory/decision-log.md`).
 
 Required format:
 
@@ -124,8 +131,9 @@ Conditionally required:
 ## Merge and Release Policy
 
 - `main` is the integration branch.
-- Squash merge is the normal and documented merge path.
-- Rebase merge remains available only as a maintainer exception.
+- Rebase merge is the normal and documented merge path, so each commit lands
+  on `main` as written.
+- Squash merge remains available only as a maintainer exception.
 - Merge commits should stay disabled.
 - Official releases are built and published by GitHub Actions.
 - Plain pushes to `main` do not publish releases.

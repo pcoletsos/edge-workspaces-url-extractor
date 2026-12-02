@@ -63,6 +63,9 @@ guardrails locally:
 2. PR title uses `<type>(<scope>): <description>` with the same `type` and
    `scope` as the branch
 3. PR body links the branch issue with `Closes #<number>`
+4. every commit subject on the branch uses `<type>(<scope>): <description>`
+   with the allowed values, and the branch has no merge commits (PRs land by
+   rebase merge, so each commit reaches `main` as written)
 
 Verify with the guardrail script against a synthetic PR event payload:
 
@@ -80,7 +83,10 @@ python .github\scripts\validate_contribution_guardrails.py --event-path .\guardr
 }
 ```
 
-Adjust the payload to the current branch, PR title, and body.
+Adjust the payload to the current branch, PR title, and body. To check the
+commit subjects too, add `"sha"` to `head` (the branch tip) and a
+`"base": { "sha": "..." }` entry (the output of `git merge-base origin/main HEAD`);
+the CI payload always carries both.
 
 ## Durable Memory
 

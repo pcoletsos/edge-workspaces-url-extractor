@@ -191,3 +191,37 @@ Rationale:
 - Keeps the contribution operating system in one place
 - Makes branch, PR, and review expectations machine-checkable
 - Prevents the repo docs from drifting away from the live GitHub workflow
+
+## ADM-010: PRs Land by Rebase Merge and Every Commit Uses Conventional Commits
+
+- Date: 2026-12-02
+- Status: accepted
+- Supersedes: the squash-first merge policy in `CONTRIBUTING.md` that came with ADM-009 (#36)
+
+Decision:
+
+Rebase merge is the normal merge path, so each commit on a PR branch lands on
+`main` as written. Squash merge stays available only as a maintainer exception.
+Merge commits stay disabled.
+Every commit subject on a PR branch uses the Conventional Commit format
+`<type>(<scope>): <description>` with the canonical type and scope sets, the
+same rule as the PR title, and the branch contains no merge commits (rebase onto
+`main` instead of merging it in).
+`.github/scripts/validate_contribution_guardrails.py` lists the commits between
+the PR base and head and fails the `Contribution guardrails` check on any
+non-conforming subject or merge commit. The workflow already checks out with
+full history (`fetch-depth: 0`).
+The repository setting `allow_rebase_merge` was `false` when this was decided;
+the owner enables it before the first rebase-merged PR.
+
+Rationale:
+
+- Owner ruling on 2026-12-02: PRs in all his repositories land with rebase merge
+- Under squash only the PR title and the squash commit were checked; under
+  rebase every branch commit reaches `main`, so the rule must cover every commit
+- `main` keeps each logical commit, so `git bisect` and `git revert` work per commit
+
+Reference:
+
+- `.github/scripts/validate_contribution_guardrails.py`
+- `tests/test_contribution_guardrails.py`

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Validate the repo contribution contract for pull requests."""
+"""Validate the repo contribution contract for pull requests.
+
+PRs land by rebase merge (decision ADM-010), so every commit on the PR branch
+reaches `main` as written. Besides the branch name, PR title, and issue link,
+the script therefore checks that every commit between the PR base and head uses
+the Conventional Commit format and that the branch has no merge commits.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +13,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,6 +40,13 @@ class BranchInfo:
     scope: str
     task: str
     issue: int
+
+
+@dataclass(frozen=True)
+class Commit:
+    sha: str
+    subject: str
+    parent_count: int = 1
 
 
 class GuardrailError(RuntimeError):
@@ -105,6 +119,66 @@ def validate_event(event: dict[str, Any]) -> BranchInfo:
     return branch
 
 
+def validate_commit_subjects(commits: list[Commit]) -> list[str]:
+    """Every commit on a PR branch lands on `main` under rebase merge (ADM-010).
+
+    Each commit subject must use the same Conventional Commit format as the PR
+    title, and the branch must not contain merge commits. Returns one error per
+    offending commit.
+    """
+    errors: list[str] = []
+    for commit in commits:
+        short = commit.sha[:7]
+        if commit.parent_count > 1:
+            errors.append(
+                f"Commit {short} is a merge commit. PRs land by rebase merge, so rebase "
+                "the branch onto main instead of merging main into it."
+            )
+            continue
+        if not PR_TITLE_RE.fullmatch(commit.subject):
+            errors.append(
+                f"Commit {short} subject '{commit.subject}' must use Conventional Commit "
+                "format <type>(<scope>): <description> with the canonical type and scope "
+                "sets; rebase merge lands every commit on main as written. Reword it "
+                "(git rebase -i) before merging."
+            )
+    return errors
+
+
+def pull_request_commits(base_sha: str, head_sha: str) -> list[Commit]:
+    """Commits reachable from the PR head but not from the base (oldest first)."""
+    output = subprocess.check_output(
+        ["git", "log", "--reverse", "--format=%H%x00%P%x00%s%x1e", f"{base_sha}..{head_sha}"],
+        text=True,
+    )
+    commits: list[Commit] = []
+    for record in output.split("\x1e"):
+        record = record.strip("\n")
+        if not record:
+            continue
+        sha, parents, subject = record.split("\x00", 2)
+        commits.append(Commit(sha=sha, subject=subject, parent_count=len(parents.split())))
+    return commits
+
+
+def validate_pull_request_commits(event: dict[str, Any]) -> int | None:
+    """Check every PR commit; returns the number checked, or None when the payload
+    carries no base and head SHAs (a synthetic local payload without them)."""
+    pr = get_pull_request_payload(event)
+    base_sha = (pr.get("base") or {}).get("sha")
+    head_sha = (pr.get("head") or {}).get("sha")
+    if not base_sha or not head_sha:
+        return None
+    try:
+        commits = pull_request_commits(base_sha, head_sha)
+    except (subprocess.CalledProcessError, OSError) as exc:
+        raise GuardrailError(f"Unable to list PR commits for the rebase-merge check: {exc}")
+    errors = validate_commit_subjects(commits)
+    if errors:
+        raise GuardrailError("\n- " + "\n- ".join(errors))
+    return len(commits)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -122,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         event = load_event(args.event_path)
         branch = validate_event(event)
+        checked_commits = validate_pull_request_commits(event)
     except GuardrailError as exc:
         print(f"Contribution guardrails failed: {exc}", file=sys.stderr)
         return 1
@@ -129,6 +204,10 @@ def main(argv: list[str] | None = None) -> int:
         "Contribution guardrails passed for "
         f"{branch.actor}/{branch.change_type}/{branch.scope}/{branch.task}-{branch.issue}"
     )
+    if checked_commits is None:
+        print("Commit subjects not checked: the payload has no base and head SHAs.")
+    else:
+        print(f"All {checked_commits} PR commit subject(s) use the Conventional Commit format.")
     return 0
 
 
