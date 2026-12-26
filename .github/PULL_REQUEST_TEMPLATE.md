@@ -4,7 +4,7 @@ Describe the implementation change and the user-visible impact.
 
 ## Linked Work
 
-- Issue: `Closes #`
+- Issue: <!-- "Closes #N", or "Part of #N" when work remains open. A small docs fix may say "No issue: <reason>" instead. -->
 - Milestone:
 - Branch:
 - Scope:

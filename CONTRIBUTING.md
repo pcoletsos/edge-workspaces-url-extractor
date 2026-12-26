@@ -16,25 +16,20 @@ Agent-specific files such as `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and
 
 If a number or milestone in markdown differs from GitHub, GitHub wins.
 
-## Non-Trivial Work Is Issue-First
+## Every Change Is Issue-First
 
-Treat the following as non-trivial and route them through a GitHub issue
-before implementation:
+The issue rule in [AGENTS.md](AGENTS.md#issue-rule-no-work-without-an-issue) is
+the full rule. It is shared by all repositories, and the `issue-rule` check
+enforces it on every PR. This section adds the milestone and the steps around it.
 
-- parser, CLI, UI, release, docs, or shared workflow changes
-- packaging, smoke tests, CI, or release automation
-- repo governance, contribution workflow, or branch protection changes
-- refactors and tooling work that affect delivery
-
-Use a GitHub issue for every normal change. Maintainer overrides are reserved
-for exceptional admin or emergency work.
+Maintainer overrides are reserved for exceptional admin or emergency work.
 
 ### Required Workflow
 
 1. Search GitHub issues and milestones first.
 2. Reuse an existing issue if it already covers the work.
 3. If no matching issue exists, create one before implementation starts.
-4. Every non-trivial issue must have a milestone:
+4. Every issue must have a milestone:
    - Use an existing thematic milestone when it clearly fits.
    - Use `Backlog` when no thematic milestone fits.
    - Create a new milestone only for a genuine new workstream or roadmap bucket.
@@ -116,7 +111,7 @@ Allowed `type` and `scope` values match the branch naming tables above.
 
 Every normal PR must include:
 
-- a linked issue
+- a linked issue: `Closes #N`, or `Part of #N` when work remains open
 - a short summary of what changed and why
 - the affected scope
 - the validation that was run
@@ -127,6 +122,17 @@ Conditionally required:
 - release impact for packaging or publication changes
 - docs impact when behavior or contributor flow changed
 - rollback notes for risky or production-impacting changes
+
+### Small Docs Fixes Without an Issue
+
+A PR may go without an issue only when it changes nothing but `.md` files, at
+most 20 lines in total, and its body says `No issue: <reason>`. Agent files,
+this guide and everything under `.github/` always need an issue.
+
+The `issue-rule` check enforces this, using `.github/issue-rule.json`. Its
+workflow, its action and the rule's block in `AGENTS.md` are a pinned copy from
+`github-agent-execution-protocol`. Change them there and install them again; the
+check fails on a copy edited here.
 
 ## Merge and Release Policy
 
