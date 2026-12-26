@@ -2,9 +2,10 @@
 """Validate the repo contribution contract for pull requests.
 
 PRs land by rebase merge (decision ADM-010), so every commit on the PR branch
-reaches `main` as written. Besides the branch name, PR title, and issue link,
-the script therefore checks that every commit between the PR base and head uses
-the Conventional Commit format and that the branch has no merge commits.
+reaches `main` as written. Besides the branch name and PR title, the script
+therefore checks that every commit between the PR base and head uses the
+Conventional Commit format and that the branch has no merge commits. The issue
+link is checked by the shared `issue-rule` workflow (decision ADM-011).
 """
 
 from __future__ import annotations
@@ -30,7 +31,6 @@ PR_TITLE_RE = re.compile(
     r"^(?P<type>feat|fix|refactor|chore|docs|test|perf)"
     r"\((?P<scope>cli|ui|parser|release|docs|shared)\): .+"
 )
-ISSUE_REF_RE = re.compile(r"(?i)\b(?:closes|fixes|resolves)\s+#(?P<issue>\d+)\b")
 
 
 @dataclass(frozen=True)
@@ -100,22 +100,10 @@ def validate_pr_title(title: str, branch: BranchInfo) -> None:
         )
 
 
-def validate_issue_link(body: str, issue_number: int) -> None:
-    match = ISSUE_REF_RE.search(body or "")
-    if not match:
-        raise GuardrailError(f"PR body must link the issue with 'Closes #{issue_number}'.")
-    referenced_issue = int(match.group("issue"))
-    if referenced_issue != issue_number:
-        raise GuardrailError(
-            f"PR body links #{referenced_issue}, but the branch is scoped to #{issue_number}."
-        )
-
-
 def validate_event(event: dict[str, Any]) -> BranchInfo:
     pr = get_pull_request_payload(event)
     branch = parse_branch(pr["head"]["ref"])
     validate_pr_title(pr.get("title", ""), branch)
-    validate_issue_link(pr.get("body", ""), branch.issue)
     return branch
 
 

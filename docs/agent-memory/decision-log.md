@@ -225,3 +225,30 @@ Reference:
 
 - `.github/scripts/validate_contribution_guardrails.py`
 - `tests/test_contribution_guardrails.py`
+
+## ADM-011: The Issue Rule Is the Shared One
+
+- Date: 2026-12-26
+- Status: accepted
+- Supersedes: the issue-link check that came with ADM-009 (#28)
+
+Decision:
+
+This repository uses the issue rule shared by all of the owner's repositories:
+no work and no pull request without an open GitHub issue that has a milestone.
+The rule is a pinned block in `AGENTS.md`, and the `issue-rule` check enforces it.
+The issue link is removed from
+`.github/scripts/validate_contribution_guardrails.py`, together with the match
+between the linked issue and the number in the branch name.
+A small docs fix (`.md` files only, at most 20 lines) may say
+`No issue: <reason>` instead.
+
+Rationale:
+
+- Several versions of the same rule had drifted apart between repositories
+- One pinned copy that fails when it is edited by hand cannot drift again
+
+Reference:
+
+- `.github/workflows/issue-rule.yml`, `.github/actions/issue-rule/`
+- `.github/issue-rule.json`

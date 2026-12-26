@@ -16,6 +16,17 @@ Recommended fields:
 - Next step
 - PR or merge reference
 
+## 2026-12-26
+
+- Status: ready_for_pr
+- Issue: `#40`
+- Milestone: `Backlog`
+- Branch: `claude/chore/shared/issue-rule-40`
+- Scope: install the shared issue rule and its PR check, and remove the older issue-link check (decision ADM-011)
+- Files or areas touched: `.github/actions/issue-rule/`, `.github/workflows/`, `.github/issue-rule.json`, `.github/scripts/validate_contribution_guardrails.py`, `.github/pull_request_template.md`, `tests/test_contribution_guardrails.py`, `CONTRIBUTING.md`, `AGENTS.md`, `GEMINI.md`, `docs/agent-memory/`
+- Next step: the owner lands the PR by rebase merge and decides whether `issue-rule` becomes a required check
+- PR or merge reference: pending
+
 ## 2026-12-02
 
 - Status: ready_for_pr

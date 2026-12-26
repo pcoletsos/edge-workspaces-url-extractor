@@ -32,7 +32,7 @@ def test_parse_branch_rejects_noncanonical_branch() -> None:
         MODULE.parse_branch("issue-28-contribution-os")
 
 
-def test_validate_event_accepts_linked_issue_and_matching_title() -> None:
+def test_validate_event_accepts_canonical_branch_and_matching_title() -> None:
     event = {
         "pull_request": {
             "head": {"ref": "codex/chore/shared/contribution-os-28"},
@@ -44,19 +44,6 @@ def test_validate_event_accepts_linked_issue_and_matching_title() -> None:
     validated = MODULE.validate_event(event)
 
     assert validated.issue == 28
-
-
-def test_validate_event_rejects_missing_issue_link() -> None:
-    event = {
-        "pull_request": {
-            "head": {"ref": "codex/chore/shared/contribution-os-28"},
-            "title": "chore(shared): adopt repo contribution operating system",
-            "body": "Tracked in backlog",
-        }
-    }
-
-    with pytest.raises(MODULE.GuardrailError):
-        MODULE.validate_event(event)
 
 
 def test_validate_pr_title_rejects_scope_mismatch() -> None:
